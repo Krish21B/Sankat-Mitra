@@ -1,0 +1,254 @@
+
+/* ==========================================
+   TIME-BASED WEATHER BACKGROUND TRANSITIONS
+   DAWN → MORNING → AFTERNOON → DUSK → NIGHT
+========================================== */
+
+/* Smooth transitions */
+.weather-atmosphere-base,
+.weather-ambient,
+.weather-sun-glow,
+.weather-sun-rays,
+.weather-vignette {
+  transition:
+    background 2.5s ease,
+    opacity 2.5s ease,
+    filter 2.5s ease;
+}
+
+/* DAWN: 4 AM – 7 AM */
+.weather-background.weather-period-dawn .weather-atmosphere-base {
+  background:
+    radial-gradient(
+      ellipse at 75% 20%,
+      rgba(255, 155, 105, 0.35),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      #251b3c 0%,
+      #673b55 38%,
+      #b66b65 72%,
+      #26334c 100%
+    ) !important;
+}
+
+.weather-period-dawn .weather-ambient-one {
+  background: #f9738f;
+  opacity: 0.28;
+}
+
+.weather-period-dawn .weather-ambient-two {
+  background: #fb923c;
+  opacity: 0.2;
+}
+
+/* MORNING: 7 AM – 11 AM */
+.weather-background.weather-period-morning .weather-atmosphere-base {
+  background:
+    radial-gradient(
+      ellipse at 75% 12%,
+      rgba(255, 218, 145, 0.32),
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      #17466a 0%,
+      #26749a 45%,
+      #78a7b4 100%
+    ) !important;
+}
+
+.weather-period-morning .weather-ambient-one {
+  background: #38bdf8;
+  opacity: 0.25;
+}
+
+.weather-period-morning .weather-ambient-two {
+  background: #fbbf24;
+  opacity: 0.18;
+}
+
+/* AFTERNOON: 11 AM – 4 PM */
+.weather-background.weather-period-afternoon .weather-atmosphere-base {
+  background:
+    radial-gradient(
+      ellipse at 78% 12%,
+      rgba(255, 223, 130, 0.34),
+      transparent 43%
+    ),
+    linear-gradient(
+      145deg,
+      #155477 0%,
+      #267da0 48%,
+      #39758d 100%
+    ) !important;
+}
+
+.weather-period-afternoon .weather-ambient-one {
+  background: #0ea5e9;
+  opacity: 0.23;
+}
+
+.weather-period-afternoon .weather-ambient-two {
+  background: #f59e0b;
+  opacity: 0.22;
+}
+
+/* DUSK: 4 PM – 7 PM */
+.weather-background.weather-period-dusk .weather-atmosphere-base {
+  background:
+    radial-gradient(
+      ellipse at 78% 30%,
+      rgba(255, 133, 82, 0.4),
+      transparent 48%
+    ),
+    linear-gradient(
+      145deg,
+      #261c3b 0%,
+      #743d51 40%,
+      #bd6655 72%,
+      #172b47 100%
+    ) !important;
+}
+
+.weather-period-dusk .weather-ambient-one {
+  background: #f97316;
+  opacity: 0.3;
+}
+
+.weather-period-dusk .weather-ambient-two {
+  background: #db2777;
+  opacity: 0.23;
+}
+
+/* NIGHT: 7 PM – 4 AM */
+.weather-background.weather-period-night .weather-atmosphere-base {
+  background:
+    radial-gradient(
+      ellipse at 75% 15%,
+      rgba(79, 70, 180, 0.2),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 15% 85%,
+      rgba(30, 64, 125, 0.16),
+      transparent 45%
+    ),
+    linear-gradient(
+      145deg,
+      #020617 0%,
+      #080f24 45%,
+      #111827 100%
+    ) !important;
+}
+
+.weather-period-night .weather-ambient-one {
+  background: #4338ca;
+  opacity: 0.19;
+}
+
+.weather-period-night .weather-ambient-two {
+  background: #1d4ed8;
+  opacity: 0.15;
+}
+
+/* TIME-BASED SUNLIGHT */
+.weather-period-dawn .weather-sun-glow {
+  background: rgba(251, 146, 60, 0.28);
+  opacity: 0.65;
+}
+
+.weather-period-morning .weather-sun-glow {
+  background: rgba(253, 224, 71, 0.3);
+  opacity: 0.85;
+}
+
+.weather-period-afternoon .weather-sun-glow {
+  background: rgba(251, 191, 36, 0.36);
+  opacity: 1;
+}
+
+.weather-period-dusk .weather-sun-glow {
+  background: rgba(249, 115, 22, 0.3);
+  opacity: 0.65;
+}
+
+.weather-period-night .weather-sun-glow,
+.weather-period-night .weather-sun-rays {
+  opacity: 0;
+}
+
+/* NIGHT ATMOSPHERE */
+.weather-period-night .weather-cloud-layer {
+  background: rgba(129, 140, 180, 0.07);
+}
+
+.weather-period-night .weather-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 15%,
+    rgba(0, 0, 12, 0.65) 100%
+  );
+}
+
+/* DAY ATMOSPHERE */
+.weather-period-morning .weather-vignette,
+.weather-period-afternoon .weather-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(3, 20, 38, 0.28) 100%
+  );
+}
+
+/* WEATHER + TIME COMBINATIONS */
+
+/* Rain at night */
+.weather-scene-rain.weather-period-night .weather-atmosphere-base {
+  background: linear-gradient(
+    145deg,
+    #020617,
+    #101b35,
+    #050b18
+  ) !important;
+}
+
+/* Storm at dusk */
+.weather-scene-storm.weather-period-dusk .weather-atmosphere-base {
+  background: linear-gradient(
+    145deg,
+    #17152d,
+    #493047,
+    #171b32
+  ) !important;
+}
+
+/* Snow in the morning */
+.weather-scene-snow.weather-period-morning .weather-atmosphere-base {
+  background: linear-gradient(
+    145deg,
+    #66859e,
+    #a1bac9,
+    #314c67
+  ) !important;
+}
+
+/* Heat in the afternoon */
+.weather-scene-drought.weather-period-afternoon .weather-atmosphere-base {
+  background: linear-gradient(
+    145deg,
+    #694326,
+    #a66a37,
+    #3b3840
+  ) !important;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .weather-background,
+  .weather-background * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

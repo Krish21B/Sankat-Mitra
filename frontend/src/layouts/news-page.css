@@ -1,0 +1,46 @@
+
+/* ==========================================
+   SANKAT-MITRA NEWS PAGE GSAP SUPPORT
+========================================== */
+
+.news-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.news-card,
+.news-source-card {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+
+.news-card {
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.news-card:hover {
+  border-color: rgba(239, 68, 68, 0.45);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+}
+
+.news-source-card {
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.news-header-glow {
+  pointer-events: none;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-card,
+  .news-source-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

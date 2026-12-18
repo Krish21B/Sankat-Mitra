@@ -1,0 +1,244 @@
+
+# ==========================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
+.env
+.env.*
+**/.env
+!.env.example
+
+*.pem
+*.key
+token
+*-token
+
+# ==========================================
+# PYTHON / FASTAPI
+# ==========================================
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Additional local development artifacts
+/.python_history
+*.swp
+*.swo
+
+# Python virtual environments
+.venv/
+.venv*/
+venv/
+**/.venv*/
+.venv_gpm/
+
+# ==========================================
+# NODE / REACT / VITE
+# ==========================================
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# ==========================================
+# RESEARCH DATA AND LOCAL DATABASES
+# ==========================================
+/data/
+/database/
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+
+# Research data directories
+data/raw/
+data/processed/
+data/satellite/
+data/support/
+data/weather/
+data/disasters/
+data/dataset_manifest.csv
+
+# ==========================================
+# MACHINE LEARNING ARTIFACTS
+# ==========================================
+*.pkl
+*.joblib
+*.pt
+*.pth
+*.h5
+*.keras
+*.gguf
+
+# ==========================================
+# LOGS AND TEMPORARY FILES
+# ==========================================
+*.log
+logs/
+*.pid
+*.tmp
+*.temp
+
+# Backup files
+*.bak
+*.backup
+*.backup.*
+*.bak.*
+*.before
+*.before_*
+*.before.*
+*.old
+*.orig
+*.original
+*_*backup_*
+**/*backup*
+**/*BACKUP*
+**/*Backup*
+
+# Additional backup naming conventions
+*.backup-*
+*.backup_*
+*.bak-*
+*.bak_*
+*.before-*
+*.save
+*.save.*
+
+# Backup directories
+/backups/
+**/backups/
+**/backup/
+**/backup_*/
+**/backups_*/
+
+# Editor temporary files
+*~
+**/tempCodeRunnerFile.py
+tempCodeRunnerFile.*
+
+# ==========================================
+# IDE AND OPERATING SYSTEM
+# ==========================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# LOCAL CONFIGURATION AND AUDIT FILES
+# ==========================================
+.dodsrc
+github_pre_push_audit.txt
+sensitive_file_inventory.txt
+SMAP_manifest_audit.txt
+voice_test.mp3
+/flood_test_request.json
+/backup_gitignore_audit.txt
+/github_backup_folder_audit.txt
+
+# ==========================================
+# DEPLOYMENT CONFIGURATION
+# ==========================================
+
+# Retain the main deployment/Caddyfile.
+# Exclude staging, comparison and backup variants.
+/deployment/Caddyfile.bla-staging
+/deployment/Caddyfile.original-comparison
+/deployment/Caddyfile.performance-backup
+
+# Docker configuration is excluded until redesigned.
+# Existing docker-compose.yml contains an exposed password.
+/docker/
+/docker-compose.yml
+
+# ==========================================
+# TESTS AND BLA DEVELOPMENT
+# ==========================================
+**/test/
+**/tests/
+
+**/.bla*/
+**/bla*/
+dist-bla-*/
+**/dist-bla-*/
+
+# ==========================================
+# APPLICATION-ONLY GITHUB RELEASE
+# ==========================================
+
+# Exclude unrelated root research and development directories
+/tools/
+/gis/
+/llm/
+/scripts/
+/workers/
+/docs/
+
+# ==========================================
+# MACHINE LEARNING — RESERVED FOR FUTURE RELEASE
+# ==========================================
+/ml/
+# Explicitly exclude inference cache
+/ml/inference/__pycache__/
+
+# Retired application code
+/backend/app/services/openai_services.py
+
+# ==========================================
+# ROOT-LEVEL FILE EXCLUSIONS
+# ==========================================
+
+# Research, reports and local generated files
+/*.txt
+/*.csv
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.gif
+/*.tif
+/*.tiff
+/*.zip
+/*.7z
+/*.mp3
+
+# Root-level development source files
+/*.js
+/*.mjs
+/*.cjs
+/*.py
+
+# Exclude root development requirements
+/requirements.txt
+
+# ==========================================
+# FRONTEND LOCAL DEVELOPMENT ARTIFACTS
+# ==========================================
+/frontend/_deployment_backup_*/
+/frontend/.blarc
+/frontend/dist/
+/frontend/dist-bla-staging/
+/frontend/dist-bla-stealth-test/
+/frontend/dist-bla-*/
+
+# ==========================================
+# BACKEND LOCAL DEVELOPMENT ARTIFACTS
+# ==========================================
+/backend/scripts/init_auth_db.py
+/backend/app/tempCodeRunnerFile.py
+
+# Backend test folder
+/backend/tests/
+
+# ==========================================
+# UNREFERENCED MODEL AND TEST ASSETS
+# ==========================================
+/backend/models/language_id/
+/frontend/public/flood_test_request.json
+/frontend/public/weather.zip
