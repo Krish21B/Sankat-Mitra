@@ -1389,8 +1389,7 @@ function DashboardAnimationStyles() {
         overflow: hidden;
       }
 
-      .risk-scene-card::before,
-      .weather-condition-scene::before {
+      .risk-scene-card::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -1401,6 +1400,21 @@ function DashboardAnimationStyles() {
         transform: scale(1.025);
         transition: transform 1100ms cubic-bezier(.2,.7,.2,1), filter 650ms ease;
         filter: saturate(1.04) contrast(1.08);
+      }
+
+      .weather-condition-image {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        transform: scale(1.025);
+        filter: saturate(1.04) contrast(1.08);
+        transition: transform 650ms ease, filter 450ms ease;
+        pointer-events: none;
       }
 
       .risk-scene-card::after,
@@ -1424,7 +1438,10 @@ function DashboardAnimationStyles() {
       .risk-scene-card .risk-score { color: rgba(255,255,255,.78); }
       .risk-scene-card .risk-track { background: rgba(2,8,18,.62); }
 
-      .weather-condition-scene { color: #fff; }
+      .weather-condition-scene {
+        color: #fff;
+        background: #0b1723;
+      }
       .weather-condition-scene .weather-muted { color: rgba(255,255,255,.82); }
       .weather-condition-scene .weather-3d-icon {
         display: block;
@@ -1499,7 +1516,9 @@ function DashboardAnimationStyles() {
 
       @media (prefers-reduced-motion: reduce) {
         .risk-scene-card::before,
-        .weather-condition-scene::before,
+        .weather-condition-image {
+          transition: none !important;
+        }
       }
 
       @media (hover: hover) and (pointer: fine) {
@@ -1998,268 +2017,51 @@ function getWeatherAccent(code, isDay, time) {
   return "#FBBF24";
 }
 
-function WeatherIcon({ code, size = 25, isDay = true, accentColor }) {
-  const generatedId = useId().replace(/:/g, "");
-  const gradientId = `wx-${generatedId}`;
+function getWeatherIconAsset(code, isDay = true) {
   const value = Number(code);
   const day = isDay === true || Number(isDay) === 1;
-  const accent = accentColor || getWeatherAccent(value, day);
-  const iconStyle = {
-    "--wx-accent": accent,
-    "--wx-sun-light": day ? "#FFF9C4" : "#E0E7FF",
-    "--wx-sun-mid": accent,
-    "--wx-sun-dark": day ? "#F59B19" : "#6366F1",
-    "--wx-cloud-light": "#FFFFFF",
-    "--wx-cloud-mid": "#E7F1FC",
-    "--wx-cloud-dark": accent,
-    "--wx-cloud-side-light": accent,
-    "--wx-cloud-side-dark": "#475569",
-    "--wx-rain-light": "#CFFAFE",
-    "--wx-rain-mid": accent,
-    "--wx-rain-dark": "#2563EB",
-    "--wx-snow-light": "#FFFFFF",
-    "--wx-snow-dark": accent,
-    "--wx-bolt-light": "#FFF7A8",
-    "--wx-bolt-dark": accent,
-  };
 
-  const isClear = [0, 1].includes(value);
-  const isPartlyCloudy = value === 2;
-  const isCloudy = [3, 45, 48].includes(value);
-  const isDrizzle = [51, 53, 55, 56, 57].includes(value);
-  const isRain = [61, 63, 65, 66, 67, 80, 81, 82].includes(value);
-  const isSnow = [71, 73, 75, 77, 85, 86].includes(value);
-  const isStorm = [95, 96, 99].includes(value);
+  let assetNumber;
 
-  const showSun = day && (isClear || isPartlyCloudy);
-  const showMoon = !day && (isClear || isPartlyCloudy);
+  if (value === 0) assetNumber = day ? 35 : 37;
+  else if (value === 1 || value === 2) assetNumber = day ? 1 : 14;
+  else if ([3, 45, 48].includes(value)) assetNumber = day ? 42 : 47;
+  else if ([51, 53, 55, 56, 57].includes(value)) assetNumber = day ? 9 : 16;
+  else if ([61, 63, 65, 66, 67].includes(value)) assetNumber = day ? 8 : 16;
+  else if ([71, 73, 75, 77, 85, 86].includes(value)) assetNumber = day ? 10 : 22;
+  else if ([80, 81, 82].includes(value)) assetNumber = day ? 3 : 17;
+  else if ([95, 96, 99].includes(value)) assetNumber = day ? 7 : 18;
+  else assetNumber = day ? 42 : 47;
 
-  const showCloud =
-    isPartlyCloudy ||
-    isCloudy ||
-    isDrizzle ||
-    isRain ||
-    isSnow ||
-    isStorm;
+  return `/weather_icons/weather_${String(assetNumber).padStart(2, "0")}.webp`;
+}
+
+function WeatherIcon({ code, size = 25, isDay = true }) {
+  const value = Number(code);
+  const condition = getWeatherCondition(value);
+  const dimension = Math.max(20, Number(size) * 1.65);
 
   return (
-    <svg
+    <img
       className="weather-3d-icon"
-      width={size * 1.7}
-      height={size * 1.5}
-      style={iconStyle}
-      viewBox="0 0 120 100"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      role="img"
-      aria-label={getWeatherCondition(value)}
-    >
-      <defs>
-        <linearGradient id={`${gradientId}-sun`} x1="27" y1="12" x2="67" y2="65">
-          <stop offset="0%" stopColor="var(--wx-sun-light)" />
-          <stop offset="38%" stopColor="var(--wx-sun-mid)" />
-          <stop offset="100%" stopColor="var(--wx-sun-dark)" />
-        </linearGradient>
-
-        <linearGradient id={`${gradientId}-cloud`} x1="35" y1="24" x2="80" y2="83">
-          <stop offset="0%" stopColor="var(--wx-cloud-light)" />
-          <stop offset="40%" stopColor="var(--wx-cloud-mid)" />
-          <stop offset="100%" stopColor="var(--wx-cloud-dark)" />
-        </linearGradient>
-
-        <linearGradient id={`${gradientId}-cloud-side`} x1="50" y1="48" x2="70" y2="91">
-          <stop offset="0%" stopColor="var(--wx-cloud-side-light)" />
-          <stop offset="100%" stopColor="var(--wx-cloud-side-dark)" />
-        </linearGradient>
-
-        <linearGradient id={`${gradientId}-rain`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--wx-rain-light)" />
-          <stop offset="45%" stopColor="var(--wx-rain-mid)" />
-          <stop offset="100%" stopColor="var(--wx-rain-dark)" />
-        </linearGradient>
-
-        <linearGradient id={`${gradientId}-snow`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="var(--wx-cloud-light)" />
-          <stop offset="100%" stopColor="var(--wx-snow-dark)" />
-        </linearGradient>
-
-        <linearGradient id={`${gradientId}-bolt`} x1="35" y1="48" x2="68" y2="92">
-          <stop offset="0%" stopColor="var(--wx-bolt-light)" />
-          <stop offset="100%" stopColor="var(--wx-bolt-dark)" />
-        </linearGradient>
-
-        <filter id={`${gradientId}-shadow`} x="-30%" y="-30%" width="160%" height="180%">
-          <feGaussianBlur stdDeviation="3" />
-        </filter>
-      </defs>
-
-      {/* SUN */}
-      {showSun && (
-        <g>
-          <circle cx="43" cy="37" r="28" fill="#F6A623" opacity=".14" />
-          <g
-            stroke="var(--wx-accent)"
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          >
-            <path d="M43 3V10" />
-            <path d="M43 64V71" />
-            <path d="M9 37H16" />
-            <path d="M70 37H77" />
-            <path d="M19 13L24 18" />
-            <path d="M62 56L67 61" />
-            <path d="M67 13L62 18" />
-            <path d="M24 56L19 61" />
-          </g>
-          <circle cx="43" cy="37" r="23" fill="#D77B12" opacity=".35" />
-          <circle cx="41" cy="34" r="21" fill={`url(#${gradientId}-sun)`} />
-          <ellipse
-            cx="33"
-            cy="25"
-            rx="9"
-            ry="5"
-            fill="#FFFFFF"
-            opacity=".65"
-            transform="rotate(-25 33 25)"
-          />
-          <ellipse
-            cx="49"
-            cy="44"
-            rx="7"
-            ry="3"
-            fill="#F6A11C"
-            opacity=".25"
-          />
-        </g>
-      )}
-
-      {/* MOON — standalone crescent, no circular background */}
-      {showMoon && (
-        <g>
-          <path
-            d="M57 15C54 30 61 47 76 54C68 65 53 70 40 64C24 57 18 39 25 24C31 12 45 8 57 15Z"
-            fill="#CBD5E1"
-          />
-
-          <circle cx="37" cy="29" r="2" fill="#94A3B8" opacity=".5" />
-          <circle cx="48" cy="48" r="3" fill="#94A3B8" opacity=".4" />
-        </g>
-      )}
-
-      {/* CLOUD SHADOW */}
-      {showCloud && (
-        <ellipse
-          cx="65"
-          cy="80"
-          rx="39"
-          ry="8"
-          fill="#254568"
-          opacity=".2"
-          filter={`url(#${gradientId}-shadow)`}
-        />
-      )}
-
-      {/* CLOUD BODY */}
-      {showCloud && (
-        <g>
-          <path
-            d="M27 72C16 72 10 64 12 54C13 45 21 39 31 40C34 25 46 18 59 22C70 25 75 34 76 43C89 38 103 47 103 60C103 68 96 75 85 75H27Z"
-            fill={`url(#${gradientId}-cloud-side)`}
-          />
-          <path
-            d="M22 62C22 53 29 47 38 48C41 34 51 28 62 31C72 33 77 42 77 51C87 46 98 53 97 63C96 70 90 73 82 73H34C27 73 22 69 22 62Z"
-            fill={`url(#${gradientId}-cloud)`}
-          />
-          <path
-            d="M39 43C44 33 56 30 65 37"
-            stroke="#FFFFFF"
-            strokeWidth="4"
-            strokeLinecap="round"
-            opacity=".85"
-          />
-          <path
-            d="M27 61C29 54 34 52 40 53"
-            stroke="#FFFFFF"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            opacity=".55"
-          />
-        </g>
-      )}
-
-      {/* DRIZZLE */}
-      {isDrizzle && (
-        <g fill={`url(#${gradientId}-rain)`}>
-          <path d="M34 75C34 75 27 85 27 89C27 93 30 95 34 95C38 95 41 92 40 88C40 84 34 75 34 75Z" />
-          <path d="M57 77C57 77 50 87 50 91C50 95 53 97 57 97C61 97 64 94 63 90C63 86 57 77 57 77Z" />
-          <path d="M80 75C80 75 73 85 73 89C73 93 76 95 80 95C84 95 87 92 86 88C86 84 80 75 80 75Z" />
-        </g>
-      )}
-
-      {/* HEAVY RAIN */}
-      {isRain && (
-        <g fill={`url(#${gradientId}-rain)`}>
-          <path d="M32 74C32 74 23 87 23 91C23 95 26 98 31 98C36 98 39 94 38 90C38 86 32 74 32 74Z" />
-          <path d="M58 77C58 77 49 90 49 94C49 98 52 100 57 100C62 100 65 96 64 92C64 88 58 77 58 77Z" />
-          <path d="M84 74C84 74 75 87 75 91C75 95 78 98 83 98C88 98 91 94 90 90C90 86 84 74 84 74Z" />
-        </g>
-      )}
-
-      {/* SNOW */}
-      {isSnow && (
-        <g
-          stroke="var(--wx-snow-dark)"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        >
-          {[32, 58, 84].map((x, index) => (
-            <g key={x} transform={`translate(${x} ${86 + (index === 1 ? 4 : 0)})`}>
-              <path d="M0 -7V7M-6 -3L6 3M-6 3L6 -3" />
-              <circle r="3.2" fill={`url(#${gradientId}-snow)`} stroke="none" />
-            </g>
-          ))}
-        </g>
-      )}
-
-      {/* THUNDER */}
-      {isStorm && (
-        <g>
-          <path
-            d="M62 65L45 84H57L49 101L77 76H63L71 62Z"
-            fill="#D98516"
-            opacity=".4"
-            transform="translate(2 2)"
-          />
-          <path
-            d="M62 63L45 82H57L49 99L77 74H63L71 60Z"
-            fill={`url(#${gradientId}-bolt)`}
-            stroke="var(--wx-bolt-dark)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M65 67L56 79"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-            strokeLinecap="round"
-            opacity=".8"
-          />
-        </g>
-      )}
-
-      {/* FOG */}
-      {isCloudy && (
-        <g
-          stroke="var(--wx-cloud-dark)"
-          strokeWidth="4"
-          strokeLinecap="round"
-          opacity=".9"
-        >
-          <path d="M22 82H94" />
-          <path d="M31 91H83" />
-        </g>
-      )}
-    </svg>
+      src={getWeatherIconAsset(value, isDay)}
+      width={dimension}
+      height={dimension}
+      alt={condition}
+      title={condition}
+      loading="lazy"
+      decoding="async"
+      draggable="false"
+      style={{
+        display: "block",
+        width: `${dimension}px`,
+        height: `${dimension}px`,
+        maxWidth: "none",
+        objectFit: "contain",
+        objectPosition: "center",
+        flex: "0 0 auto",
+      }}
+    />
   );
 }
 
@@ -2307,6 +2109,13 @@ function WeatherSnapshot({ coordinates, location }) {
   const weatherTimeMatch = String(weatherData?.time || "").match(/T(\d{2}):/);
   const weatherSceneHour = weatherTimeMatch ? Number(weatherTimeMatch[1]) : localHour;
   const currentIsDay = weatherData?.isDay ?? isDaytime;
+  const weatherSceneImage = weatherData
+    ? getWeatherScene(
+        weatherData.code,
+        weatherSceneHour,
+        weatherData.temperature
+      )
+    : null;
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -2569,8 +2378,19 @@ function WeatherSnapshot({ coordinates, location }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div
           className="weather-condition-scene min-h-[190px] rounded-xl border border-slate-600/50 p-4 sm:p-5"
-          style={{ "--scene-image": `url("${getWeatherScene(weatherData?.code, weatherSceneHour, weatherData?.temperature)}")` }}
         >
+          {weatherSceneImage && (
+            <img
+              className="weather-condition-image"
+              src={weatherSceneImage}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              fetchPriority="high"
+              decoding="async"
+              draggable="false"
+            />
+          )}
           <div className="weather-condition-content h-full flex flex-col justify-between gap-4">
             <div className="flex items-center justify-between gap-2">
               <div>

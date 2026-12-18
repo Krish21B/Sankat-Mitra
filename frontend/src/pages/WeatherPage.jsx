@@ -1004,6 +1004,15 @@ function WeatherThemeStyles() {
         overflow: visible;
       }
 
+      /* Keep the current-weather icon free of its red square container. */
+      .command-current-code {
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+      }
+
       .command-current-scene {
         height: clamp(210px, 23vw, 260px);
         min-height: 210px;
