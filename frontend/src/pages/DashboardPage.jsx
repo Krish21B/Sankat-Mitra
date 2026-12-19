@@ -2022,18 +2022,20 @@ function getWeatherIconAsset(code, isDay = true) {
   const day = isDay === true || Number(isDay) === 1;
 
   let assetNumber;
-
-  if (value === 0) assetNumber = day ? 35 : 37;
-  else if (value === 1 || value === 2) assetNumber = day ? 1 : 14;
-  else if ([3, 45, 48].includes(value)) assetNumber = day ? 42 : 47;
-  else if ([51, 53, 55, 56, 57].includes(value)) assetNumber = day ? 9 : 16;
-  else if ([61, 63, 65, 66, 67].includes(value)) assetNumber = day ? 8 : 16;
-  else if ([71, 73, 75, 77, 85, 86].includes(value)) assetNumber = day ? 10 : 22;
+  if (value === 0) assetNumber = day ? 44 : 49;
+  else if (value === 1) assetNumber = day ? 1 : 18;
+  else if (value === 2) assetNumber = day ? 7 : 19;
+  else if (value === 3) assetNumber = day ? 53 : 61;
+  else if ([45, 48].includes(value)) assetNumber = day ? 38 : 40;
+  else if ([51, 53, 55, 56, 57].includes(value)) assetNumber = day ? 2 : 30;
+  else if ([61, 63, 65, 66, 67].includes(value)) assetNumber = day ? 10 : 20;
+  else if ([71, 73, 75, 77].includes(value)) assetNumber = day ? 6 : 28;
   else if ([80, 81, 82].includes(value)) assetNumber = day ? 3 : 17;
-  else if ([95, 96, 99].includes(value)) assetNumber = day ? 7 : 18;
-  else assetNumber = day ? 42 : 47;
+  else if ([85, 86].includes(value)) assetNumber = day ? 8 : 29;
+  else if ([95, 96, 99].includes(value)) assetNumber = day ? 9 : 22;
+  else assetNumber = day ? 53 : 61;
 
-  return `/weather_icons/weather_${String(assetNumber).padStart(2, "0")}.webp`;
+  return `${import.meta.env.BASE_URL}weather_transparent_icon/weather_icon_${String(assetNumber).padStart(2, "0")}.webp`;
 }
 
 function WeatherIcon({ code, size = 25, isDay = true }) {
