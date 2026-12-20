@@ -246,7 +246,7 @@ function WeatherIcon({ code, size = 25, isDay = true }) {
       height={dimension}
       alt={condition}
       title={condition}
-      loading="lazy"
+      loading="eager"
       decoding="async"
       draggable="false"
       style={{
@@ -598,7 +598,7 @@ function WeatherThemeStyles() {
         will-change: transform, opacity, filter;
         backface-visibility: hidden;
         opacity: 0;
-        transition: opacity 1.4s ease-in-out;
+        transition: opacity 0.3s ease-in-out;
       }
 
       .command-current-scene-image.is-loaded {
@@ -608,18 +608,8 @@ function WeatherThemeStyles() {
       .weather-image-loader {
         position: absolute;
         inset: 0;
-        z-index: 3;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 12px;
         overflow: hidden;
-        color: rgba(255, 255, 255, 0.85);
-        background: #101d2b;
-        font-size: 0.75rem;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        background: linear-gradient(135deg, #111827, #1f2937);
       }
 
       .weather-image-shimmer {
@@ -628,11 +618,21 @@ function WeatherThemeStyles() {
         background: linear-gradient(
           110deg,
           transparent 20%,
-          rgba(255, 255, 255, 0.09) 45%,
-          transparent 70%
+          rgba(255, 255, 255, 0.05) 35%,
+          rgba(255, 255, 255, 0.22) 50%,
+          rgba(255, 255, 255, 0.05) 65%,
+          transparent 80%
         );
         transform: translateX(-100%);
-        animation: weather-image-shimmer 1.8s ease-in-out infinite;
+        animation: weather-image-shimmer 1.45s ease-in-out infinite;
+        will-change: transform;
+        pointer-events: none;
+      }
+
+      @keyframes weather-image-shimmer {
+        to {
+          transform: translateX(100%);
+        }
       }
 
       .weather-image-spinner {
@@ -1074,8 +1074,6 @@ function WeatherSceneImage({
     setLoaded(true);
     setFailed(false);
 
-    // Sample the part of the photo behind the temperature and condition.
-    // The image is same-origin (/weather), so canvas pixel sampling is allowed.
     try {
       const image = event.currentTarget;
       const canvas = document.createElement("canvas");
@@ -1150,13 +1148,12 @@ function WeatherSceneImage({
       aria-label="Weather photo carousel"
     >
       {!loaded && !failed && (
-        <div className="weather-image-loader">
+        <div
+          className="weather-image-loader"
+          role="status"
+          aria-label="Loading weather image"
+        >
           <div className="weather-image-shimmer" />
-          <RefreshCw
-            className="weather-image-spinner"
-            size={25}
-          />
-          <span>Loading weather scene...</span>
         </div>
       )}
 
@@ -1169,6 +1166,7 @@ function WeatherSceneImage({
             loaded ? "is-loaded" : ""
           }`}
           loading="eager"
+          fetchPriority="high"
           decoding="async"
           onLoad={handleImageLoad}
           onError={() => {

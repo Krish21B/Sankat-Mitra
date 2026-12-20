@@ -315,6 +315,7 @@ function DashboardEarthHero({
   setLocation,
   setCoordinates,
   theme,
+  onLocationDetected,
 }) {
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState("");
@@ -336,16 +337,13 @@ function DashboardEarthHero({
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         const { latitude, longitude } = position.coords;
+        let readableLocation = null;
 
-        setCoordinates({
-          latitude,
-          longitude,
-        });
-
+        setCoordinates({ latitude, longitude });
         setLocation("Finding your place name...");
 
         try {
-          const readableLocation = await getReadableLocation(
+          readableLocation = await getReadableLocation(
             latitude,
             longitude
           );
@@ -357,7 +355,6 @@ function DashboardEarthHero({
           setLocation(readableLocation);
         } catch (error) {
           console.error(error);
-
           setLocation("Location name unavailable");
 
           setLocationError(
@@ -366,6 +363,8 @@ function DashboardEarthHero({
         } finally {
           setLocating(false);
         }
+
+        onLocationDetected?.(readableLocation);
       },
       (error) => {
         console.error(error);
@@ -947,6 +946,116 @@ function DashboardEarthHero({
           }
         }
 
+        .location-alert-overlay {
+          position: fixed;
+          inset: 0;
+          z-index: 99999;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 20px;
+          background: rgba(0, 0, 0, 0.75);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+        }
+
+        .location-alert-popup {
+          width: min(520px, 100%);
+          max-height: 80vh;
+          overflow-y: auto;
+          padding: 24px;
+          border: 1px solid rgba(148, 163, 184, 0.35);
+          border-radius: 18px;
+          background: #101b2b;
+          color: #f8fafc;
+          opacity: 1;
+          box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+        }
+
+        .dashboard-page[data-theme="light"] .location-alert-popup {
+          background: #ffffff;
+          color: #172033;
+          border-color: #cbd5e1;
+        }
+
+        .location-alert-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 16px;
+          margin-bottom: 20px;
+        }
+
+        .location-alert-header h2 {
+          margin: 0;
+          font-size: 20px;
+          font-weight: 700;
+          color: inherit;
+        }
+
+        .location-alert-header p {
+          margin-top: 6px;
+          color: #94a3b8;
+          font-size: 13px;
+        }
+
+        .dashboard-page[data-theme="light"] .location-alert-header p {
+          color: #64748b;
+        }
+
+        .location-alert-header button {
+          border: 0;
+          background: transparent;
+          color: inherit;
+          font-size: 28px;
+          cursor: pointer;
+        }
+
+        .location-alert-list {
+          display: grid;
+          gap: 12px;
+        }
+
+        .location-alert-item {
+          padding: 15px;
+          border: 1px solid rgba(148, 163, 184, 0.3);
+          border-radius: 12px;
+          background: #172438;
+        }
+
+        .dashboard-page[data-theme="light"] .location-alert-item {
+          background: #f1f5f9;
+          border-color: #cbd5e1;
+        }
+
+        .location-alert-item h3 {
+          margin: 0 0 8px;
+          font-size: 16px;
+          font-weight: 700;
+          color: inherit;
+        }
+
+        .location-alert-item p {
+          margin: 6px 0;
+          font-size: 13px;
+          color: #cbd5e1;
+        }
+
+        .dashboard-page[data-theme="light"] .location-alert-item p {
+          color: #334155;
+        }
+
+        .location-alert-item a {
+          display: inline-block;
+          margin-top: 10px;
+          color: #60a5fa;
+          text-decoration: underline;
+        }
+
+        .dashboard-page[data-theme="light"] .location-alert-item a {
+          color: #1d4ed8;
+        }
+
         @media(prefers-reduced-motion: reduce) {
           .earth-live-indicator {
             animation: none;
@@ -989,7 +1098,7 @@ const WEATHER_SCENES = {
   },
   cloudy: {
     day: `${WEATHER_ASSET_BASE}/cloudy-day.webp`,
-    night: `${WEATHER_ASSET_BASE}/fool-moon.webp`,
+    night: `${WEATHER_ASSET_BASE}/moon.webp`,
   },
   rain: {
     day: `${WEATHER_ASSET_BASE}/rainy-day.webp`,
@@ -3217,12 +3326,64 @@ export default function DashboardPage() {
     longitude: 88.3639,
   });
 
-  // ===================================================
-  // CINEMATIC SCROLL ANIMATIONS
-  // Smooth, editorial-style reveals inspired by the
-  // supplied reference video. The hero is never pinned
-  // and its copy never disappears during scrolling.
-  // ===================================================
+  const [locationAlerts, setLocationAlerts] = useState([]);
+  const [locationAlertLoading, setLocationAlertLoading] = useState(false);
+  const [locationAlertError, setLocationAlertError] = useState("");
+  const [showLocationAlertPopup, setShowLocationAlertPopup] = useState(false);
+  const [locationAlertArea, setLocationAlertArea] = useState("");
+  const shownLocationAlertIds = useRef(new Set());
+
+  const checkLocationAlerts = async (locality) => {
+    setShowLocationAlertPopup(true);
+    setLocationAlertLoading(true);
+    setLocationAlertError("");
+    setLocationAlerts([]);
+    setLocationAlertArea(locality || "Your current area");
+
+    try {
+      const params = new URLSearchParams({
+        limit: "20",
+        refresh: "false",
+      });
+
+      // Use the detected locality/city, not the full address.
+      if (locality) {
+        params.set("location", locality);
+      }
+
+      const response = await fetch(
+        `${API_BASE}/api/alerts?${params.toString()}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to retrieve official disaster alerts.");
+      }
+
+      const data = await response.json();
+
+      const alerts = Array.isArray(data.alerts) ? data.alerts : [];
+
+      // Prevent previously displayed alerts from appearing again.
+      const newAlerts = alerts.filter((alert) => {
+        const id = alert.id || alert.source_url || alert.title;
+
+        if (!id || shownLocationAlertIds.current.has(id)) {
+          return false;
+        }
+
+        shownLocationAlertIds.current.add(id);
+        return true;
+      });
+
+      setLocationAlerts(newAlerts);
+    } catch (error) {
+      setLocationAlertError(
+        error.message || "Unable to check disaster alerts."
+      );
+    } finally {
+      setLocationAlertLoading(false);
+    }
+  };
 
   useEffect(() => {
     const root = dashboardRef.current;
@@ -3427,7 +3588,6 @@ export default function DashboardPage() {
     };
   }, []);
 
-
   return (
     <>
       <TopNavigation />
@@ -3452,12 +3612,21 @@ export default function DashboardPage() {
               setLocation={setLocation}
               setCoordinates={setCoordinates}
               theme={theme}
+              onLocationDetected={checkLocationAlerts}
             />
           </div>
 
           {/* DASHBOARD CONTENT */}
 
           <div className="relative z-10 w-full max-w-[1800px] mx-auto px-3 sm:px-5 lg:px-8 pt-8 sm:pt-10 pb-7">
+
+            {/* RISK OVERVIEW */}
+
+            <Reveal>
+              <div className="mb-7">
+                <RiskOverview />
+              </div>
+            </Reveal>
 
             {/* SATELLITE MONITORING */}
 
@@ -3471,14 +3640,6 @@ export default function DashboardPage() {
                 <div className="min-w-0 rounded-2xl overflow-hidden border border-slate-700/60 bg-[#111f2e]">
                   <DeferredSatellitePanel />
                 </div>
-              </div>
-            </Reveal>
-
-            {/* RISK OVERVIEW */}
-
-            <Reveal>
-              <div className="mb-7">
-                <RiskOverview />
               </div>
             </Reveal>
 
@@ -3524,6 +3685,67 @@ export default function DashboardPage() {
             </Reveal>
           </div>
         </main>
+        {showLocationAlertPopup && (
+          <div className="location-alert-overlay">
+            <div className="location-alert-popup">
+              <div className="location-alert-header">
+                <div>
+                  <h2>Official Disaster Alerts</h2>
+                  <p>{locationAlertArea}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowLocationAlertPopup(false)}
+                  aria-label="Close disaster alerts"
+                >
+                  ×
+                </button>
+              </div>
+
+              {locationAlertLoading ? (
+                <p>Checking for official disaster alerts...</p>
+              ) : locationAlertError ? (
+                <p>{locationAlertError}</p>
+              ) : locationAlerts.length === 0 ? (
+                <p>No new matching official disaster alerts found.</p>
+              ) : (
+                <div className="location-alert-list">
+                  {locationAlerts.map((alert, index) => (
+                    <article
+                      key={alert.id || alert.source_url || index}
+                      className="location-alert-item"
+                    >
+                      <h3>{alert.title}</h3>
+
+                      <p>
+                        {alert.disaster_type || alert.category || "Disaster Alert"}
+                      </p>
+
+                      {alert.severity && (
+                        <span>{alert.severity}</span>
+                      )}
+
+                      {alert.location && <p>{alert.location}</p>}
+
+                      {alert.summary && <p>{alert.summary}</p>}
+
+                      {alert.source_url && (
+                        <a
+                          href={alert.source_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          View Official Source
+                        </a>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </>
   );
