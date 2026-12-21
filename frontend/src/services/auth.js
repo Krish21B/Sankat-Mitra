@@ -240,6 +240,52 @@ export async function requestPasswordReset(email) {
 }
 
 // ============================================
+// ADMIN MONITORING APIs
+// READ-ONLY MONITORING
+// ============================================
+
+export async function getAdminMonitoringData() {
+  const endpoints = {
+    alertSummary: "/api/alerts/summary",
+    alertHealth: "/api/alerts/health",
+    alerts: "/api/alerts?limit=10&refresh=false",
+    newsHealth: "/api/news/health",
+    news: "/api/news?limit=10&refresh=false",
+    floodHealth: "/api/flood/health",
+  };
+
+  const entries = Object.entries(endpoints);
+
+  const results = await Promise.allSettled(
+    entries.map(async ([key, url]) => {
+      const response = await authApi.get(url);
+      return [key, response.data];
+    })
+  );
+
+  const data = {};
+  const errors = {};
+
+  entries.forEach(([key], index) => {
+    const result = results[index];
+
+    if (result.status === "fulfilled") {
+      const [resultKey, value] = result.value;
+      data[resultKey] = value;
+    } else {
+      data[key] = null;
+      const detail = result.reason?.response?.data?.detail;
+      errors[key] =
+        (typeof detail === "string" ? detail : detail?.message) ||
+        result.reason?.message ||
+        "Service unavailable";
+    }
+  });
+
+  return { data, errors };
+}
+
+// ============================================
 // RESET PASSWORD
 // ============================================
 
