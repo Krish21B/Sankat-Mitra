@@ -143,7 +143,7 @@ export default function TopNavigation() {
         >
           <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-red-400/20 bg-slate-100 shadow-lg shadow-red-600/10 transition duration-300 group-hover:scale-105 dark:bg-[#07111b] dark:shadow-red-600/20 sm:h-11 sm:w-11">
             <img
-              src="/sankat-mitra-logo-256.webp"
+              src="/sankat-mitra-logo.webp"
               alt="Sankat-Mitra Logo"
               className="h-full w-full object-cover"
             />
