@@ -20,7 +20,7 @@
     "@react-three/fiber": "^9.8.2",
     "@tailwindcss/vite": "^4.3.3",
     "animejs": "^5.0.0",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "gsap": "^3.15.1",
